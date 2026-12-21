@@ -38,8 +38,9 @@ const STAT_LABELS = {
  * @param {number} id
  * @returns {string}
  */
+
 function formatNumber(id) {
-  // TODO ★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « formatNumber ».
+    return String(id).padStart(3, "0");
 }
 
 /**
