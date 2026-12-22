@@ -8,25 +8,35 @@
 require __DIR__ . '/../src/db.php';
 require __DIR__ . '/../src/json.php';
 require __DIR__ . '/../src/team.php';
-
-// TODO 1 ★ À toi de jouer : démarre la session (sans elle, $_SESSION est oubliée après chaque requête). Pourquoi, découpage et indices : page de l'étape 6, section « TODO 1 ».
+session_start();
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     sendJson(['team' => getTeam()]);
 }
 
-// TODO 2 ★ À toi de jouer : lis l'action et l'id envoyés par le JavaScript, comme un formulaire (dans $_POST). Pourquoi, découpage et indices : page de l'étape 6, section « TODO 2 ».
-$action = '';
-$id = 0;
+$action = $_POST['action'] ?? '';
+$id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
 
-if ($action === 'add') {
-    $result = addToTeam(getDb(), $id);
-    sendJson(['ok' => $result['ok'], 'team' => getTeam(), 'message' => $result['message']], $result['ok'] ? 200 : 400);
+if ($id === false || $id === null || $id < 1) {
+    sendJson(['error' => 'Identifiant invalide.'], 400);
 }
 
+// TODO 1 : ajouter un Pokémon
+if ($action === 'add') {
+    $result = addToTeam(getDb(), $id);
+
+    sendJson([
+        'ok' => $result['ok'],
+        'team' => getTeam(),
+        'message' => $result['message'],
+    ], $result['ok'] ? 200 : 400);
+}
+
+// TODO 2 : retirer un Pokémon
 if ($action === 'remove') {
-    removeFromTeam($id);
+    $_SESSION['team'] = array_values(array_diff(getTeam(), [$id]));
+
     sendJson(['team' => getTeam()]);
 }
 
-sendJson(['message' => 'Action inconnue : utilisez add ou remove.'], 400);
+sendJson(['error' => 'Action inconnue.'], 400);

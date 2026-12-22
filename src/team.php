@@ -28,8 +28,14 @@ function getTeam(): array
  */
 function findPokemonName(PDO $db, int $id): ?string
 {
-    // TODO 3 ★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 6, section « TODO 3 ».
-    return null;
+    $sql = 'SELECT name FROM pokemon WHERE id = :id';
+
+    $stmt = $db->prepare($sql);
+    $stmt->execute(['id' => $id]);
+
+    $name = $stmt->fetchColumn();
+
+    return $name === false ? null : $name;
 }
 
 /**
@@ -50,23 +56,23 @@ function findPokemonName(PDO $db, int $id): ?string
  */
 function addToTeam(PDO $db, int $id): array
 {
-    // TODO 4 ★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 6, section « TODO 4 ».
-    // TODO 6 ★★ À toi de jouer (après le TODO 5) : les deux règles de lundi. Pourquoi, découpage et indices : page de l'étape 6, section « TODO 6 ».
-    return ['ok' => false, 'message' => "Étape 6 : l'ajout est à écrire dans src/team.php (fonction addToTeam)."];
-}
+    // TODO 4 : vérifier que le Pokémon existe
+    $name = findPokemonName($db, $id);
 
-/**
- * ★ removeFromTeam : retire un Pokémon de l'équipe de la session.
- *
- * Reçoit : l'id d'un Pokémon.
- *   25
- * Fait : retire cet id de $_SESSION['team'], sans changer l'ordre des autres.
- *   [7, 25, 133] devient [7, 133].
- * Règles :
- *   - un Pokémon absent de l'équipe ne change rien ;
- *   - le tableau rangé dans la session reste une vraie liste (0, 1, 2…), sans trou dans les index.
- */
-function removeFromTeam(int $id): void
-{
-    // TODO 5 ★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 6, section « TODO 5 ».
+    if ($name === null) {
+        return ['ok' => false, 'message' => "Ce Pokémon n'existe pas."];
+    }
+
+    // TODO 6 : vérifier les règles de l'équipe
+    if (in_array($id, getTeam(), true)) {
+        return ['ok' => false, 'message' => "$name est déjà dans votre équipe."];
+    }
+
+    if (count(getTeam()) >= TEAM_MAX) {
+        return ['ok' => false, 'message' => "Équipe complète (6/6) : retirez un Pokémon depuis Mon équipe."];
+    }
+
+    $_SESSION['team'][] = $id;
+
+    return ['ok' => true, 'message' => "$name rejoint votre équipe !"];
 }
