@@ -1,28 +1,14 @@
 <?php
-// Bonus : POST delete-team.php supprime une équipe, puis redirige.
+// Étape 7, bonus ★★★ : POST delete-team.php (le bouton « Supprimer » de my-teams.php) supprime une équipe.
 
 require __DIR__ . '/src/db.php';
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: my-teams.php');
-    exit;
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // Une requête préparée : l'id vient du formulaire. Les membres partent avec l'équipe (ON DELETE CASCADE).
+    $statement = getDb()->prepare('DELETE FROM team WHERE id = :id');
+    $statement->execute(['id' => (int) filter_var($_POST['id'] ?? '', FILTER_VALIDATE_INT)]);
 }
 
-$id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
-
-if ($id === false || $id === null || $id < 1) {
-    header('Location: my-teams.php');
-    exit;
-}
-
-$db = getDb();
-
-// Les membres d'abord, puis l'équipe
-$stmt = $db->prepare('DELETE FROM team_member WHERE team_id = :id');
-$stmt->execute(['id' => $id]);
-
-$stmt = $db->prepare('DELETE FROM team WHERE id = :id');
-$stmt->execute(['id' => $id]);
-
-header('Location: my-teams.php?deleted=1');
+// Fourni : retour à la liste (avec le message seulement si la requête était un POST).
+header('Location: my-teams.php' . ($_SERVER['REQUEST_METHOD'] === 'POST' ? '?deleted=1' : ''));
 exit;

@@ -8,6 +8,7 @@
 require __DIR__ . '/../src/db.php';
 require __DIR__ . '/../src/json.php';
 require __DIR__ . '/../src/team.php';
+
 session_start();
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
@@ -15,28 +16,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
 }
 
 $action = $_POST['action'] ?? '';
-$id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+// filter_var : le nombre entier, ou false (donc 0) pour "abc", "1 OR 1=1"…
+$id = (int) filter_var($_POST['id'] ?? '', FILTER_VALIDATE_INT);
 
-if ($id === false || $id === null || $id < 1) {
-    sendJson(['error' => 'Identifiant invalide.'], 400);
-}
-
-// TODO 1 : ajouter un Pokémon
 if ($action === 'add') {
     $result = addToTeam(getDb(), $id);
-
-    sendJson([
-        'ok' => $result['ok'],
-        'team' => getTeam(),
-        'message' => $result['message'],
-    ], $result['ok'] ? 200 : 400);
+    sendJson(['ok' => $result['ok'], 'team' => getTeam(), 'message' => $result['message']], $result['ok'] ? 200 : 400);
 }
 
-// TODO 2 : retirer un Pokémon
 if ($action === 'remove') {
-    $_SESSION['team'] = array_values(array_diff(getTeam(), [$id]));
-
+    removeFromTeam($id);
     sendJson(['team' => getTeam()]);
 }
 
-sendJson(['error' => 'Action inconnue.'], 400);
+sendJson(['message' => 'Action inconnue : utilisez add ou remove.'], 400);
