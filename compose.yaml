@@ -12,6 +12,15 @@ services:
       - db-data:/var/lib/mysql
       - ./database:/docker-entrypoint-initdb.d:ro
 
+  # Step 9: the application, built from the Dockerfile.
+  app:
+    build: .
+    ports:
+      - "8080:80"
+    environment:
+      DB_HOST: db
+      DB_PASSWORD: pokedex
+
   # Bonus: phpMyAdmin
   phpmyadmin:
     image: phpmyadmin:5
@@ -19,9 +28,6 @@ services:
       - "8081:80"
     environment:
       PMA_HOST: db
-
-  # TODO ★ step 9 « L'application en compose » : a service app, built from the Dockerfile,
-  #   on the port 8080, with the settings of the database (DB_HOST, DB_PASSWORD).
 
 volumes:
   db-data:
