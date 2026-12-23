@@ -11,6 +11,10 @@ services:
     volumes:
       - db-data:/var/lib/mysql
       - ./database:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 20
 
   # Step 9: the application, built from the Dockerfile.
   app:
@@ -20,6 +24,9 @@ services:
     environment:
       DB_HOST: db
       DB_PASSWORD: pokedex
+    depends_on:
+      db:
+        condition: service_healthy
 
   # Bonus: phpMyAdmin
   phpmyadmin:
